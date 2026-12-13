@@ -1,0 +1,6 @@
+requests>=2.31,<3
+pydantic>=2.5,<3
+PyYAML>=6.0,<7
+pymupdf>=1.24,<2
+feedparser>=6.0,<7        # 可选，也可直接用 xml.etree.ElementTree
+python-dotenv>=1.0,<2

@@ -1,0 +1,161 @@
+# =============================================================================
+# 关键词与查询分组
+#
+# 【方向】低视角（机器狗 / 近地面）下的小目标检测
+#
+# 【设计决定】拆成两个查询分组，各自 OR，不做 AND：
+#   组1 small_object_detection   —— 任务侧：小目标检测
+#   组2 low_viewpoint_perception —— 视角侧：低视角 / 近地面 / 机器人第一人称
+#
+# 理由：
+#   1. 「低视角 + 小目标」同时做的论文极少，强制 AND 会让系统抓不到东西。
+#   2. 单方面的优秀方法有迁移价值——在 AI-TOD 上刷高分的微小目标检测器可以直接
+#      搬到机器狗上；处理低角度遮挡与透视变形的思路同样可借鉴。
+#   3. 代价是噪声会上升。真正的过滤靠 LLM 评分（见 config/prompts/scoring_v2.md），
+#      exclude 只负责「标记需人工复核」，不影响分数。
+#
+# -----------------------------------------------------------------------------
+# 【缩写对照表】
+#
+# arXiv 分类：
+#   cs.CV = Computer Vision and Pattern Recognition   计算机视觉与模式识别
+#   cs.RO = Robotics                                 机器人学
+#   cs.MM = Multimedia                               多媒体
+#   cs.AI = Artificial Intelligence                  人工智能
+#   cs.LG = Machine Learning                         机器学习
+#
+# 子方向（subdirection_hint 只能用这些值）：
+#   SOD     = Small Object Detection                 小目标检测
+#   TINY    = Tiny Object Detection                  微小目标检测（<16×16 像素）
+#   IRSTD   = Infrared Small Target Detection        红外小目标检测
+#   UAV     = UAV / Aerial Imagery                   无人机与航拍
+#   LOWVIEW = Low-Viewpoint Perception               低视角 / 近地面感知
+#   EGO     = Egocentric Robot Perception            机器人第一人称感知
+#   DET     = General Object Detection               通用目标检测
+#   OTHER   = 其他相关方向（需在评分理由中说明）
+#
+# 常见术语：
+#   UAV  = Unmanned Aerial Vehicle                   无人机
+#   ISTD = Infrared Small Target Detection           红外小目标检测
+#   SLAM = Simultaneous Localization and Mapping     同时定位与建图
+#   FPN  = Feature Pyramid Network                   特征金字塔网络
+# =============================================================================
+
+groups:
+
+  # ---- 组1：小目标检测（任务侧）------------------------------------------
+  - id: small_object_detection
+    categories: [cs.CV]          # cs.CV = 计算机视觉与模式识别
+    field: abs                   # abs = 在摘要里搜（ti = 标题，all = 全部字段）
+    keywords:
+      - small object detection            # 小目标检测（最通用，<32×32 像素）
+      - tiny object detection             # 微小目标检测（<16×16 像素）
+      - small target detection            # 小目标检测（遥感 / 红外领域的说法）
+      - infrared small target detection   # 红外小目标检测（ISTD）
+      - dim small target                  # 暗弱小目标（强调低信噪比）
+      - tiny object                       # 微小目标
+      - small object                      # 小目标
+      - dense small objects               # 密集小目标
+      - multi-scale object detection      # 多尺度目标检测
+      - scale variation                   # 尺度变化
+      # 数据集名：论文摘要常直接写，抓这些能显著提高召回
+      - VisDrone                          # 无人机小目标数据集
+      - AI-TOD                            # 航拍微小目标数据集（平均 12.8 像素）
+      - TinyPerson                        # 微小行人数据集
+      - DOTA                              # 遥感旋转框数据集
+      - NUAA-SIRST                        # 红外小目标数据集
+      - IRSTD-1k                          # 红外小目标数据集
+    subdirection_hint: SOD
+
+  # ---- 组2：低视角 / 近地面 / 机器人第一人称（视角侧）--------------------
+  # ⚠️ 刻意不写 quadruped robot / legged robot 这类平台词——
+  #    单独用它们会抓进大量运动控制、SLAM、导航论文（与检测无关）。
+  - id: low_viewpoint_perception
+    categories: [cs.CV, cs.RO]   # cs.RO = 机器人学（机器人感知论文常投这里）
+    field: abs
+    keywords:
+      - low-angle camera                  # 低角度相机
+      - low viewing angle                 # 低视角
+      - low viewpoint                     # 低视点
+      - low camera height                 # 低相机高度
+      - ground-level camera               # 地面相机
+      - ground-level viewpoint            # 地面视点
+      - street-level camera               # 街景 / 路侧相机
+      - worm's-eye view                   # 虫视（仰视）
+      - upward-looking camera             # 仰视相机
+      - egocentric vision                 # 第一人称（自我中心）视觉
+      - ego-centric view                  # 第一人称视角
+      - onboard camera                    # 平台自身相机
+      - onboard perception                # 平台自身感知
+      - gait-induced camera motion        # 步态引起的相机抖动（四足机器人特有）
+      - camera pitch and roll             # 相机俯仰与滚转
+      - roadside camera                   # 路侧相机
+      - oblique viewing angle             # 倾斜视角
+      - perspective distortion            # 透视变形
+      - severe occlusion                  # 严重遮挡
+    subdirection_hint: LOWVIEW
+
+# =============================================================================
+# 本地规则评分用的关键词（不参与 arXiv 查询，只在本地算分时用）
+#
+# 【重要】task 这张表里只放「小目标检测 / 低视角感知」相关的说法。
+# 不要放泛词（object detection、camera）——它们会让几乎所有计算机视觉论文都拿到
+# 任务相关性分，失去区分度。
+# 另外：匹配器把连字符与空格视为等价，同一个词的两种写法只能列一次，
+# 否则会被重复计分。
+# =============================================================================
+rule_keywords:
+
+  # 任务相关性维度（对应 scoring.yaml 的 task_score）
+  task:
+    - small object detection           # 小目标检测
+    - tiny object detection            # 微小目标检测
+    - small target detection           # 小目标检测（遥感/红外说法）
+    - infrared small target detection  # 红外小目标检测
+    - dim small target                 # 暗弱小目标
+    - tiny object                      # 微小目标
+    - dense small objects              # 密集小目标
+    - multi-scale object detection     # 多尺度目标检测
+    - low-angle camera                 # 低角度相机
+    - low viewing angle                # 低视角
+    - low viewpoint                    # 低视点
+    - low camera height                # 低相机高度
+    - ground-level camera              # 地面相机
+    - egocentric vision                # 第一人称视觉
+    - onboard camera                   # 平台自身相机
+    - gait-induced                     # 步态引起（相机抖动）
+
+  # 视觉维度：出现这些词就说明论文涉及视觉
+  cv:
+    - image                            # 图像
+    - visual                           # 视觉的
+    - vision                           # 视觉
+    - video                            # 视频
+    - pixel                            # 像素
+    - scene                            # 场景
+    - object                           # 物体 / 目标
+    - frame                            # 帧
+    - camera                           # 相机
+
+# =============================================================================
+# 负向排除词：命中则 rule_score × 0.5，并标记 review_required（需人工复核）
+#
+# ⚠️ 重要：exclude 对 LLM 评分路径**只加「需复核」标记，不影响分数**。
+#          真正把「纯运动控制 / SLAM / 导航」论文压下去，要靠提示词 v2 的
+#          task_score 评分维度（见 config/prompts/scoring_v2.md）。
+# =============================================================================
+exclude:
+  # ---- 综述 / 立场 / 纯资源类（不是新方法）--------------------------------
+  - survey                        # 综述
+  - position paper                # 立场论文
+  - benchmark only                # 只做了评测基准
+  - dataset only                  # 只贡献了数据集
+  - tutorial                      # 教程
+
+  # ---- 机器人论文里的非感知任务 -------------------------------------------
+  - locomotion                    # 运动控制
+  - legged locomotion             # 四足 / 双足运动控制
+  - visual odometry               # 视觉里程计
+  - SLAM                          # 同时定位与建图
+  - path planning                 # 路径规划
+  - motion planning               # 运动规划

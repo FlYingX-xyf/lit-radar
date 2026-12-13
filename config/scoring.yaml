@@ -1,0 +1,41 @@
+version: 2
+
+# 四个评分维度（权重和必须为 1.0，启动时校验）
+#   task_score     任务相关性：小目标检测 / 低视角感知是否是这篇论文的核心
+#   cv_score       视觉关联性：是否真的处理图像/视频
+#   method_score   方法贡献：是否提出新模型/新训练策略
+#   research_score 研究启发：是否提供可跟进的新思路
+dimensions:
+  task_score:     {weight: 0.4, min: 0, max: 10}
+  cv_score:       {weight: 0.2, min: 0, max: 10}
+  method_score:   {weight: 0.2, min: 0, max: 10}
+  research_score: {weight: 0.2, min: 0, max: 10}
+
+bands:
+  - {name: HIGH_PRIORITY, min: 8.0, max: 10.0, download: true,  reading_mode: 精读}
+  - {name: NORMAL,        min: 6.0, max: 7.9,  download: true,  reading_mode: 略读}
+  - {name: BORDERLINE,    min: 5.0, max: 5.9,  download: true,  reading_mode: 选读}
+  - {name: LOW_PRIORITY,  min: 0.0, max: 4.9,  download: false, reading_mode: null}
+
+# 规则评分（仅在 --no-llm 或 LLM 不可用时作为当前生效分）
+rule_scoring:
+  title_hit_weight: 2.0          # 关键词出现在标题的权重
+  abstract_hit_weight: 1.0       # 关键词出现在摘要的权重
+  # 分类加分：主分类命中则加对应分值
+  cat_bonus_task: {cs.CV: 2.0, cs.RO: 1.0, cs.MM: 1.0}
+  cat_bonus_cv:   {cs.CV: 2.0, cs.RO: 1.0, cs.MM: 1.0}
+  exclude_penalty: 0.5           # 命中排除词时 rule_score × 0.5
+
+review:
+  border_margin: 0.3             # 分数落在门槛 ±0.3 内 → 标记需人工复核
+  min_abstract_length: 100       # 摘要短于此值 → 不调 LLM
+
+# 视觉门控：本项目只关心「视觉」方向。
+# 四个维度是加权的，一篇「纯 NLP + 新架构」的论文可能拿到
+# task 8 / cv 1 / method 8 / research 8 → 总分 6.6，照样进 NORMAL 档被下载。
+# 门控的作用：cv_score 很低（与视觉基本无关）时，把总分压到下载门槛以下，
+# 并标记 review_required 交给人判断——**不静默淘汰**，论文仍出现在审核清单里。
+visual_gate:
+  enabled: true
+  max_cv_score: 2.0        # cv_score <= 此值视为「与视觉基本无关」
+  cap_final_score: 4.9     # 触发时把 final_score 上限压到这个值（低于下载门槛 5.0）

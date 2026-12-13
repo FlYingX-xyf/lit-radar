@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom" xmlns:arxiv="http://arxiv.org/schemas/atom" xmlns:opensearch="http://a9.com/-/spec/opensearch/1.1/">
+  <link href="http://arxiv.org/api/query?search_query=cat:cs.CV&amp;start=0" rel="self" type="application/atom+xml"/>
+  <title type="html">ArXiv Query: search_query=cat:cs.CV</title>
+  <id>http://arxiv.org/api/abc123</id>
+  <updated>2026-12-08T00:00:00-05:00</updated>
+  <opensearch:totalResults>5</opensearch:totalResults>
+  <opensearch:startIndex>0</opensearch:startIndex>
+  <opensearch:itemsPerPage>100</opensearch:itemsPerPage>
+
+  <!-- 1. 标题含换行与多余空格、多作者、v2、有 comment、多分类 -->
+  <entry>
+    <id>http://arxiv.org/abs/2401.12345v2</id>
+    <updated>2026-12-08T10:00:00Z</updated>
+    <published>2026-12-07T09:30:00Z</published>
+    <title>Vision-Language
+      Pretraining for
+      Multimodal Grounding</title>
+    <summary>  We present a vision language model that aligns image-text
+      representations for visual grounding. Our multimodal approach
+      improves visual question answering accuracy.  </summary>
+    <author><name>Wei Zhang</name></author>
+    <author><name>Anna Maria Lopez</name></author>
+    <author><name>Kenji Sato</name></author>
+    <arxiv:comment xmlns:arxiv="http://arxiv.org/schemas/atom">Accepted to CVPR 2026</arxiv:comment>
+    <link href="http://arxiv.org/abs/2401.12345v2" rel="alternate" type="text/html"/>
+    <link title="pdf" href="http://arxiv.org/pdf/2401.12345v2" rel="related" type="application/pdf"/>
+    <arxiv:primary_category xmlns:arxiv="http://arxiv.org/schemas/atom" term="cs.CV"/>
+    <category term="cs.CV"/>
+    <category term="cs.CL"/>
+  </entry>
+
+  <!-- 2. 老式 ID、无版本号、无 comment -->
+  <entry>
+    <id>http://arxiv.org/abs/cs/0101001</id>
+    <updated>2001-01-01T00:00:00Z</updated>
+    <published>2001-01-01T00:00:00Z</published>
+    <title>An Early Cross-Modal Retrieval Method</title>
+    <summary>A short note on cross-modal retrieval.</summary>
+    <author><name>Old Author</name></author>
+    <link href="http://arxiv.org/abs/cs/0101001" rel="alternate" type="text/html"/>
+    <link title="pdf" href="http://arxiv.org/pdf/cs/0101001" rel="related" type="application/pdf"/>
+    <arxiv:primary_category xmlns:arxiv="http://arxiv.org/schemas/atom" term="cs.CV"/>
+    <category term="cs.CV"/>
+  </entry>
+
+  <!-- 3. 缺摘要 -->
+  <entry>
+    <id>http://arxiv.org/abs/2402.00001v1</id>
+    <updated>2026-12-06T00:00:00Z</updated>
+    <published>2026-12-06T00:00:00Z</published>
+    <title>A Paper Without Abstract</title>
+    <author><name>No Abstract</name></author>
+    <link title="pdf" href="http://arxiv.org/pdf/2402.00001v1" rel="related" type="application/pdf"/>
+    <arxiv:primary_category xmlns:arxiv="http://arxiv.org/schemas/atom" term="cs.AI"/>
+    <category term="cs.AI"/>
+  </entry>
+
+  <!-- 4. 缺 primary_category（应回退到第一个 category） -->
+  <entry>
+    <id>http://arxiv.org/abs/2403.11111v1</id>
+    <updated>2026-12-05T00:00:00Z</updated>
+    <published>2026-12-05T00:00:00Z</published>
+    <title>Audio-Visual Learning Without Primary Category</title>
+    <summary>We study audio-visual learning for video understanding.</summary>
+    <author><name>Audio Visual</name></author>
+    <link title="pdf" href="http://arxiv.org/pdf/2403.11111v1" rel="related" type="application/pdf"/>
+    <category term="cs.MM"/>
+    <category term="cs.SD"/>
+  </entry>
+
+  <!-- 5. 摘要含换行、单作者、无 pdf link（应兜底构造） -->
+  <entry>
+    <id>http://arxiv.org/abs/2404.22222v1</id>
+    <updated>2026-12-04T00:00:00Z</updated>
+    <published>2026-12-04T00:00:00Z</published>
+    <title>Multimodal Fusion Survey</title>
+    <summary>This survey reviews multimodal fusion methods
+      across image, video and audio modalities.</summary>
+    <author><name>Survey Author</name></author>
+    <link href="http://arxiv.org/abs/2404.22222v1" rel="alternate" type="text/html"/>
+    <arxiv:primary_category xmlns:arxiv="http://arxiv.org/schemas/atom" term="cs.CV"/>
+    <category term="cs.CV"/>
+  </entry>
+</feed>
