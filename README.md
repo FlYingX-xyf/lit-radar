@@ -217,11 +217,6 @@ logs/runs/               每轮运行日志
 
 - 你可以自由使用、修改、自用，不受任何限制
 - 若要**分发**（含推到公开仓库、发布二进制包），整体必须保持 AGPL-3.0
-- 别人拿你的代码也必须开源，且不能闭源商用（网络服务场景同样适用，见许可证第 13 条）
+- 不能闭源商用（网络服务场景同样适用，见许可证第 13 条）
 - 若需要闭源或商用授权，需先替换掉 pymupdf（例如换成 BSD 许可的 `pypdf`）或向
   Artifex 购买商业许可
-
-其余依赖（requests / pydantic / PyYAML / feedparser / python-dotenv）均为
-MIT / Apache-2.0 / BSD 等宽松许可，与 AGPL 兼容。
-
-> **注意**：`.env` 存放 API key 与联系邮箱，已被 `.gitignore` 覆盖，切勿提交。
