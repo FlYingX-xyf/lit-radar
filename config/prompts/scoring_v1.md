@@ -1,14 +1,13 @@
-# 小目标检测 / 低视角感知论文初筛评分提示词 v2
+# 小目标检测 / 低视角感知论文初筛评分提示词 v1
 
-> **v2 变更说明（相对 v1）**：研究方向从「视觉多模态」改为「低视角（机器狗 / 近地面）
-> 下的小目标检测」。因此：
-> - `multimodal_score` 改名为 `task_score`，语义从「多模态相关性」改为「任务相关性」
-> - v1 第 7 条「不得把纯单模态视觉任务（分类、检测、分割）评入高分档」**已删除并反转**——
->   目标检测现在正是本方向的核心任务
-> - `category` 枚举换成检测方向的 8 个子方向
+> **本文件是当前生效的提示词**（`settings.yaml` 的 `llm.prompt_version: v1`）。
+> 研究方向为「低视角（机器狗 / 近地面）下的小目标检测」，因此：
+> - 四个维度是 `task_score`（任务相关性）/ `cv_score`（视觉关联）/ `method_score` / `research_score`
+> - 目标检测是本方向的核心任务，**不因"只是检测"而压分**
+> - `category` 取 `src/config.py` 中 `SUBDIRECTIONS` 定义的 8 个子方向
 > - 明确要求把「纯运动控制 / SLAM / 导航 / 操作」类机器人论文压到低分
 >
-> 修改本文件时**新建 `scoring_v3.md`** 并同步改 `settings.yaml` 的 `llm.prompt_version`，
+> 修改本文件时**新建 `scoring_v2.md`** 并同步改 `settings.yaml` 的 `llm.prompt_version`，
 > 使 `scoring_history.prompt_version` 能区分"分数变化来自论文还是来自评分器"。
 
 ---
